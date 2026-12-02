@@ -15,7 +15,7 @@ fix is practical.
 
 Please **do not** open a public issue for a security problem.
 
-Email **kevin@jumoo.co.uk** with a description of the issue, the version affected, and steps to
+Email **security@jumoo.co.uk** with a description of the issue, the version affected, and steps to
 reproduce it. We'll acknowledge within a few working days and keep you updated as we work on it.
 
 uSync.Migrations reads and writes uSync files on disk as part of a migration, so if the issue
