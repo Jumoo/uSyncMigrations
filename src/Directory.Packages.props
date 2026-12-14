@@ -1,4 +1,4 @@
-<Project>
+﻿<Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
@@ -22,6 +22,10 @@
     <PackageVersion Include="uSync" Version="17.3.0" />
     <PackageVersion Include="uSync.BackOffice" Version="17.3.0" />
     <PackageVersion Include="uSync.Core" Version="17.3.0" />
+  </ItemGroup>
+  <!-- command line tool -->
+  <ItemGroup>
+    <PackageVersion Include="System.CommandLine" Version="2.0.15" />
   </ItemGroup>
   <!-- source link -->
   <ItemGroup>

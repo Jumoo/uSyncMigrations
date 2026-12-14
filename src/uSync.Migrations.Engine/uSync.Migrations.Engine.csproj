@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+		The parts of a migration that don't need Umbraco: reading uSync zips and
+		folders, and working out what is in them. No Umbraco references, so the
+		command line tool can use it without a site.
+	-->
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<Title>uSync.Migrations.Engine</Title>
+		<Description>Site-free parts of uSync.Migrations (reading and analysing legacy uSync files).</Description>
+		<PackageTags>umbraco;usync;migrations</PackageTags>
+	</PropertyGroup>
+
+</Project>

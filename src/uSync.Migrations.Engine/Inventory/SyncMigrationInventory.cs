@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace uSync.Migrations.Core.Inventory;
+namespace uSync.Migrations.Engine.Inventory;
 
 /// <summary>
 ///  what we think will happen to a property editor during the migration.
@@ -31,7 +31,12 @@ public enum SyncEditorMigrationStatus
     /// <summary>
     ///  we don't know about this editor, it will import as is (and might not work).
     /// </summary>
-    Unknown
+    Unknown,
+
+    /// <summary>
+    ///  not checked against a site, so we don't know which migrators are installed.
+    /// </summary>
+    Unchecked
 }
 
 /// <summary>

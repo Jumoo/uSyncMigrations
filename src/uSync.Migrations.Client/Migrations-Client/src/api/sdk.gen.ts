@@ -2,7 +2,7 @@
 
 import { type Client, formDataBodySerializer, type Options as Options2, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AnalyzeData, AnalyzeErrors, AnalyzeResponses, CheckData, CheckErrors, CheckResponses, IgnoreData, IgnoreErrors, IgnoreResponses, ImportData, ImportErrors, ImportResponses, InventoryData, InventoryErrors, InventoryResponses, RestoreData, RestoreErrors, RestoreResponses, UpgradeData, UpgradeErrors, UpgradeResponses, UploadData, UploadErrors, UploadResponses } from './types.gen';
+import type { AnalyzeData, AnalyzeErrors, AnalyzeResponses, CheckData, CheckErrors, CheckResponses, IgnoreData, IgnoreErrors, IgnoreResponses, ImportData, ImportErrors, ImportResponses, ImportStatusData, ImportStatusErrors, ImportStatusResponses, InventoryData, InventoryErrors, InventoryResponses, RestoreData, RestoreErrors, RestoreResponses, UpgradeData, UpgradeErrors, UpgradeResponses, UploadData, UploadErrors, UploadResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -67,6 +67,19 @@ export class MigrationsService {
                 }
             ],
             url: '/umbraco/usync-migrations/api/v1/import',
+            ...options
+        });
+    }
+    
+    public static importStatus<ThrowOnError extends boolean = false>(options?: Options<ImportStatusData, ThrowOnError>) {
+        return (options?.client ?? client).get<ImportStatusResponses, ImportStatusErrors, ThrowOnError>({
+            security: [
+                {
+                    scheme: 'bearer',
+                    type: 'http'
+                }
+            ],
+            url: '/umbraco/usync-migrations/api/v1/import-status',
             ...options
         });
     }

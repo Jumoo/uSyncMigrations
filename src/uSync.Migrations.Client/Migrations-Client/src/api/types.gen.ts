@@ -13,7 +13,7 @@ export type SyncEditorInventoryItem = {
     propertyCount: number;
 };
 
-export type SyncEditorMigrationStatus = 'Safe' | 'Converted' | 'Updated' | 'NeedsV13Edition' | 'Unknown';
+export type SyncEditorMigrationStatus = 'Safe' | 'Converted' | 'Updated' | 'NeedsV13Edition' | 'Unknown' | 'Unchecked';
 
 export type SyncItemTypeCount = {
     itemType: string;
@@ -25,6 +25,25 @@ export type SyncLegacyUploadResult = {
     message?: string | null;
     folderPath?: string | null;
     fileCount: number;
+};
+
+export type SyncMigrationImportError = {
+    name: string;
+    itemType?: string | null;
+    message?: string | null;
+};
+
+export type SyncMigrationImportState = 'Idle' | 'Running' | 'Complete' | 'Failed';
+
+export type SyncMigrationImportStatus = {
+    state: SyncMigrationImportState;
+    stage?: string | null;
+    changes: number;
+    errors: number;
+    message?: string | null;
+    started?: string | null;
+    finished?: string | null;
+    errorItems: Array<SyncMigrationImportError>;
 };
 
 export type SyncMigrationInventory = {
@@ -142,6 +161,29 @@ export type ImportResponses = {
      */
     200: unknown;
 };
+
+export type ImportStatusData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/umbraco/usync-migrations/api/v1/import-status';
+};
+
+export type ImportStatusErrors = {
+    /**
+     * The resource is protected and requires an authentication token
+     */
+    401: unknown;
+};
+
+export type ImportStatusResponses = {
+    /**
+     * OK
+     */
+    200: SyncMigrationImportStatus;
+};
+
+export type ImportStatusResponse = ImportStatusResponses[keyof ImportStatusResponses];
 
 export type InventoryData = {
     body?: never;

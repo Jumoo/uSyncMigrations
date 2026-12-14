@@ -51,6 +51,7 @@ Write-Host "Folder   :" $outFolder
 
 $buildParams = "ContinuousIntegrationBuild=true,version=$fullVersion"
 
+dotnet build ..\src\uSync.Migrations.Engine\uSync.Migrations.Engine.csproj -c $env
 dotnet build ..\src\uSync.Migrations.Core\uSync.Migrations.Core.csproj -c $env
 dotnet build ..\src\uSync.Migrations.Client\uSync.Migrations.Client.csproj -c $env
 dotnet build ..\src\uSync.Migrations.Migrators\uSync.Migrations.Migrators.csproj -c $env
@@ -58,6 +59,7 @@ dotnet build ..\src\uSync.Migrations\uSync.Migrations.csproj -c $env
 
 ""; "##### Packaging"; "----------------------------------" ; ""
 
+dotnet pack ..\src\uSync.Migrations.Engine\uSync.Migrations.Engine.csproj -c $env -o $outFolder /p:$buildParams
 dotnet pack ..\src\uSync.Migrations.Core\uSync.Migrations.Core.csproj -c $env -o $outFolder /p:$buildParams
 dotnet pack ..\src\uSync.Migrations.Client\uSync.Migrations.Client.csproj -c $env -o $outFolder /p:$buildParams
 dotnet pack ..\src\uSync.Migrations.Migrators\uSync.Migrations.Migrators.csproj -c $env -o $outFolder /p:$buildParams

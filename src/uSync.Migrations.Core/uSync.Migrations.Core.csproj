@@ -11,6 +11,9 @@
 		<PackageReference Include="Umbraco.Cms.Core" />
 	</ItemGroup>
 	<ItemGroup>
+		<ProjectReference Include="..\uSync.Migrations.Engine\uSync.Migrations.Engine.csproj" />
+	</ItemGroup>
+	<ItemGroup>
 		<PackageReference Include="uSync.Core" />
 		<PackageReference Include="uSync.BackOffice" />
 	</ItemGroup>

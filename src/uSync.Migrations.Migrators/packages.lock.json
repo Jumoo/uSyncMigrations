@@ -1375,8 +1375,12 @@
           "Umbraco.Cms.Core": "[17.3.0, )",
           "Umbraco.Cms.Web.Website": "[17.3.0, )",
           "uSync.BackOffice": "[17.3.0, )",
-          "uSync.Core": "[17.3.0, )"
+          "uSync.Core": "[17.3.0, )",
+          "uSync.Migrations.Engine": "[17.3.0, )"
         }
+      },
+      "usync.migrations.engine": {
+        "type": "Project"
       },
       "Umbraco.Cms.Api.Common": {
         "type": "CentralTransitive",

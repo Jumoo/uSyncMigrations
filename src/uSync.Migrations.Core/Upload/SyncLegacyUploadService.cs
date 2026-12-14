@@ -3,16 +3,9 @@ using System.IO.Compression;
 using Microsoft.Extensions.Logging;
 
 using uSync.BackOffice.Services;
+using uSync.Migrations.Engine.Files;
 
 namespace uSync.Migrations.Core.Upload;
-
-public class SyncLegacyUploadResult
-{
-    public bool Success { get; set; }
-    public string? Message { get; set; }
-    public string? FolderPath { get; set; }
-    public int FileCount { get; set; }
-}
 
 public interface ISyncLegacyUploadService
 {

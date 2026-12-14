@@ -11,6 +11,8 @@ using uSync.Migrations.Core.Import;
 using uSync.Migrations.Core.Inventory;
 using uSync.Migrations.Core.Upgrade;
 using uSync.Migrations.Core.Upload;
+using uSync.Migrations.Engine.Files;
+using uSync.Migrations.Engine.Inventory;
 
 namespace uSync.Migrations.Client.Controllers;
 
@@ -159,9 +161,21 @@ public class uSyncMigrationsClientApiController : uSyncMigrationsClientApiContro
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Import(string? clientId)
     {
-        _importService.ImportInBackground(true, GetCallbacksForClient(clientId));
-        return Ok();
+        try
+        {
+            _importService.ImportInBackground(true, GetCallbacksForClient(clientId));
+            return Ok();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(ex.Message);
+        }
     }
+
+    [HttpGet("import-status")]
+    [ProducesResponseType<SyncMigrationImportStatus>(StatusCodes.Status200OK)]
+    public IActionResult ImportStatus()
+        => Ok(_importService.GetStatus());
 
     private uSyncCallbacks? GetCallbacksForClient(string? clientId)
     {

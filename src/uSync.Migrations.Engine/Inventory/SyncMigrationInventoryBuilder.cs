@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 
-namespace uSync.Migrations.Core.Inventory;
+namespace uSync.Migrations.Engine.Inventory;
 
 /// <summary>
 ///  what a migrator will do with an editor (as far as we can tell before we run it)
@@ -20,16 +20,17 @@ public class SyncMigrationInventoryBuilder
 {
     private static readonly string[] _propertyContainerTypes = ["ContentType", "MediaType", "MemberType"];
 
-    private readonly Func<string, SyncEditorMigratorInfo?> _findMigrator;
+    private readonly Func<string, SyncEditorMigratorInfo?>? _findMigrator;
     private readonly Func<string, bool> _editorExists;
 
     /// <param name="findMigrator">
-    ///  returns the migrator for an editor alias, or null if there isn't one
+    ///  returns the migrator for an editor alias, or null if there isn't one. 
+    ///  pass null when there is no site to ask (editors are then 'Unchecked')
     /// </param>
     /// <param name="editorExists">
     ///  does the target site have an editor with this alias (so the values can import as they are)
     /// </param>
-    public SyncMigrationInventoryBuilder(Func<string, SyncEditorMigratorInfo?> findMigrator, Func<string, bool>? editorExists = null)
+    public SyncMigrationInventoryBuilder(Func<string, SyncEditorMigratorInfo?>? findMigrator, Func<string, bool>? editorExists = null)
     {
         _findMigrator = findMigrator;
         _editorExists = editorExists ?? (_ => false);
@@ -114,7 +115,7 @@ public class SyncMigrationInventoryBuilder
 
         var item = new SyncEditorInventoryItem { EditorAlias = editorAlias };
 
-        var migrator = _findMigrator(editorAlias);
+        var migrator = _findMigrator?.Invoke(editorAlias);
         if (migrator is not null)
         {
             item.Migrator = migrator.Migrator;
@@ -123,18 +124,20 @@ public class SyncMigrationInventoryBuilder
                 ? SyncEditorMigrationStatus.Updated
                 : SyncEditorMigrationStatus.Converted;
         }
-        else if (SyncMigrations.SyncEditorAliases.Safe.Contains(editorAlias, StringComparer.OrdinalIgnoreCase)
+        else if (SyncEditorAliases.Safe.Contains(editorAlias, StringComparer.OrdinalIgnoreCase)
             || _editorExists(editorAlias))
         {
             item.Status = SyncEditorMigrationStatus.Safe;
         }
-        else if (SyncMigrations.SyncEditorAliases.V13EditionOnly.Contains(editorAlias, StringComparer.OrdinalIgnoreCase))
+        else if (SyncEditorAliases.V13EditionOnly.Contains(editorAlias, StringComparer.OrdinalIgnoreCase))
         {
             item.Status = SyncEditorMigrationStatus.NeedsV13Edition;
         }
         else
         {
-            item.Status = SyncEditorMigrationStatus.Unknown;
+            item.Status = _findMigrator is null
+                ? SyncEditorMigrationStatus.Unchecked
+                : SyncEditorMigrationStatus.Unknown;
         }
 
         editors[editorAlias] = item;
@@ -148,8 +151,9 @@ public class SyncMigrationInventoryBuilder
     {
         SyncEditorMigrationStatus.NeedsV13Edition => 0,
         SyncEditorMigrationStatus.Unknown => 1,
-        SyncEditorMigrationStatus.Converted => 2,
-        SyncEditorMigrationStatus.Updated => 3,
-        _ => 4
+        SyncEditorMigrationStatus.Unchecked => 2,
+        SyncEditorMigrationStatus.Converted => 3,
+        SyncEditorMigrationStatus.Updated => 4,
+        _ => 5
     };
 }

@@ -6,6 +6,7 @@ using Umbraco.Cms.Core.PropertyEditors;
 
 using uSync.BackOffice.Services;
 using uSync.Core.DataTypes;
+using uSync.Migrations.Engine.Inventory;
 
 namespace uSync.Migrations.Core.Inventory;
 

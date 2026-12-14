@@ -2,13 +2,14 @@
 
 using uSync.Core;
 using uSync.Core.DataTypes;
+using uSync.Migrations.Engine;
 
 namespace uSync.Migrations.Core.Upgrade.Upgraders;
 
 internal class SyncDataTypeFileUpgrader : SyncItemTypeFileUpgraderBase, ISyncFileUpgrader
 {
 
-    private static readonly string[] _safeEditorAliases = SyncMigrations.SyncEditorAliases.Safe;
+    private static readonly string[] _safeEditorAliases = SyncEditorAliases.Safe;
 
     private readonly ConfigurationSerializerCollection _configurationSerializers;
 

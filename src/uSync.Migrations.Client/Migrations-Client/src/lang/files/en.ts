@@ -68,10 +68,12 @@ export default {
     statusUpdated: "Updated",
     statusNeedsV13Edition: "Needs v13 edition",
     statusUnknown: "Unknown",
+    statusUnchecked: "Not checked",
     statusDetailSafe: "Imports without changes",
     statusDetailNeedsV13Edition:
       "Migrate to Umbraco 13 with the v13 edition of uSync.Migrations first",
     statusDetailUnknown: "No migrator, and not installed on this site",
+    statusDetailUnchecked: "Not checked against a site",
 
     resultsHeadline: "Results",
 
