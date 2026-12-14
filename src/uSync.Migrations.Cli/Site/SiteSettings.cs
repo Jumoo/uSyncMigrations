@@ -11,6 +11,20 @@ namespace uSync.Migrations.Cli.Site;
 /// </remarks>
 internal sealed record SiteSettings(Uri Site, string ClientId, string ClientSecret, bool Insecure)
 {
+    /// <summary>
+    ///  never write the secret out (records print all their properties by default).
+    /// </summary>
+    public override string ToString() => $"{Site} ({ClientId})";
+
+    /// <exception cref="CliException">the url isn't valid</exception>
+    public static Uri ParseSite(string site)
+    {
+        if (Uri.TryCreate(site.Trim().TrimEnd('/') + "/", UriKind.Absolute, out var uri) is false
+            || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+            throw new CliException($"'{site}' isn't a valid site URL.");
+        return uri;
+    }
+
     public const string SiteVariable = "USYNC_MIGRATE_SITE";
     public const string ClientIdVariable = "USYNC_MIGRATE_CLIENT_ID";
     public const string ClientSecretVariable = "USYNC_MIGRATE_CLIENT_SECRET";
@@ -33,6 +47,21 @@ internal sealed record SiteSettings(Uri Site, string ClientId, string ClientSecr
     public static bool HasSite(ParseResult result)
         => string.IsNullOrWhiteSpace(result.GetValue(SiteOption) ?? Environment.GetEnvironmentVariable(SiteVariable)) is false;
 
+    /// <summary>
+    ///  the site settings, if everything is set (no exception if it isn't).
+    /// </summary>
+    public static SiteSettings? TryFrom(ParseResult result)
+    {
+        try
+        {
+            return HasSite(result) ? From(result) : null;
+        }
+        catch (CliException)
+        {
+            return null;
+        }
+    }
+
     /// <exception cref="CliException">something is missing</exception>
     public static SiteSettings From(ParseResult result)
     {
@@ -40,9 +69,7 @@ internal sealed record SiteSettings(Uri Site, string ClientId, string ClientSecr
         if (string.IsNullOrWhiteSpace(site))
             throw new CliException($"No site. Use --site <url> or set {SiteVariable}.");
 
-        if (Uri.TryCreate(site.TrimEnd('/') + "/", UriKind.Absolute, out var uri) is false
-            || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
-            throw new CliException($"'{site}' isn't a valid site URL.");
+        var uri = ParseSite(site);
 
         var clientId = Environment.GetEnvironmentVariable(ClientIdVariable);
         var clientSecret = Environment.GetEnvironmentVariable(ClientSecretVariable);

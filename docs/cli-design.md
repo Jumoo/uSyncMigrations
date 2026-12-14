@@ -1,8 +1,9 @@
 # uSync.Migrations CLI and local UI: design
 
-Status: phases 1 and 2 scaffolded (`src/uSync.Migrations.Engine`, `src/uSync.Migrations.Cli`).
-The local UI (phase 3) and packaging (phase 4) are not started. The tool is built in CI but
-not packed or published yet.
+Status: phases 1 and 2 scaffolded (`src/uSync.Migrations.Engine`, `src/uSync.Migrations.Cli`),
+phase 3 (the local UI) started: `usync-migrate ui` works end to end against a test site.
+Packaging (phase 4) is not started. The tool is built in CI but not packed or published yet,
+and CI doesn't build the UI's front end yet.
 
 ## Trying it
 
@@ -23,6 +24,19 @@ dotnet run --project src/uSync.Migrations.Cli -- import --wait
 ```
 
 Every command takes `--json`. Exit codes: 0 fine, 1 needs attention, 2 error.
+
+The step-by-step screen in the browser (build its front end once first):
+
+```powershell
+cd src/uSync.Migrations.Cli/ui-client
+npm ci
+npm run build
+cd ../../..
+dotnet run --project src/uSync.Migrations.Cli -- ui
+```
+
+With the `USYNC_MIGRATE_*` variables set it connects straight away; otherwise it asks for the
+site and the API user on the page.
 
 ## Why
 
@@ -65,7 +79,7 @@ usync-migrate push <zip> --version 8|9 [--replace]   upload the files to the sit
 usync-migrate upgrade [--json]                       run the upgraders on the site
 usync-migrate import [--wait]                        import settings then content, show progress
 usync-migrate status                                 legacy files on the site, last import and its errors
-usync-migrate ui [--port 5050]                       open the local web UI in the browser (not built yet)
+usync-migrate ui [--port N] [--no-browser]           open the step-by-step screen in the browser
 ```
 
 - Site details come from `--site`, plus `USYNC_MIGRATE_CLIENT_ID` and
@@ -75,12 +89,21 @@ usync-migrate ui [--port 5050]                       open the local web UI in th
 
 ### Local UI
 
-- `usync-migrate ui` starts Kestrel on localhost and opens the browser.
-- The page is the same Lit components as the backoffice tab (get started, upload, inventory,
-  results), built against `@umbraco-ui/uui` directly rather than the backoffice, so the two
-  screens stay in step.
-- The UI calls the tool's own local endpoints, which call the site. The browser never holds the
-  API user's secret.
+- `usync-migrate ui` starts Kestrel on `127.0.0.1` (a free port unless `--port` is given) and
+  opens the browser. Code: `src/uSync.Migrations.Cli/Ui`.
+- The front end is its own small Lit app in `src/uSync.Migrations.Cli/ui-client`, built with
+  `@umbraco-ui/uui` (no backoffice), into the tool's `wwwroot` (git ignored, like the
+  backoffice bundle). It follows the backoffice tab: same steps, same inventory table and
+  status labels, but the components are copies, not shared (decision 3 below).
+- Six steps: pick the old site's zip (analysed on this machine by the engine, nothing sent),
+  connect to the new site, send the files, analyse against the site, upgrade, import (polls
+  `import-status` and lists the failed items).
+- The page calls the tool's local API, which calls the site. The API user's secret is held in
+  the tool's memory only: never written to disk and never sent back to the page.
+- The local API needs a random token, passed to the browser in the URL fragment (so it's not in
+  logs or history), then kept in session storage. Requests without it get 401, and the Host
+  header must be the loopback address, so other web pages (and DNS rebinding) can't drive it.
+- An uploaded zip goes to a temp folder that is deleted when the tool exits.
 
 ### Site-side changes needed
 
@@ -118,3 +141,5 @@ services into the engine one by one, so `convert <zip> -o out/` can run without 
 1. Tool name: `usync-migrate`?
 2. Auth: API user only, or also a device-code sign-in for people who don't want to make an API user?
 3. Does the local UI reuse the backoffice components (shared package), or is it its own small app?
+   For now it's its own small app with copies of the inventory and messages views. A shared
+   package is worth it once the screens settle.

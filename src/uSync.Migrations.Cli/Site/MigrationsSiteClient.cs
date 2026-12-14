@@ -22,6 +22,8 @@ internal sealed class MigrationsSiteClient : IDisposable
     private readonly HttpClient _http;
     private readonly SiteSettings _settings;
     private string? _token;
+    private DateTime _tokenExpires;
+    private readonly SemaphoreSlim _tokenLock = new(1, 1);
 
     public MigrationsSiteClient(SiteSettings settings)
     {
@@ -61,27 +63,38 @@ internal sealed class MigrationsSiteClient : IDisposable
 
     public async Task<SyncLegacyUploadResult> UploadAsync(string zipPath, int sourceVersion, bool replace, CancellationToken ct)
     {
-        await using var stream = File.OpenRead(zipPath);
-        using var content = new MultipartFormDataContent();
-        var file = new StreamContent(stream);
-        file.Headers.ContentType = new MediaTypeHeaderValue("application/zip");
-        content.Add(file, "file", Path.GetFileName(zipPath));
+        // a new body each try (a retry can't resend a stream that's been read).
+        HttpContent CreateContent()
+        {
+            var content = new MultipartFormDataContent();
+            var file = new StreamContent(File.OpenRead(zipPath));
+            file.Headers.ContentType = new MediaTypeHeaderValue("application/zip");
+            content.Add(file, "file", Path.GetFileName(zipPath));
+            return content;
+        }
 
         var path = $"upload?sourceVersion={sourceVersion}&replace={replace.ToString().ToLowerInvariant()}";
-        return await SendAsync<SyncLegacyUploadResult>(HttpMethod.Post, path, content, ct);
+        return await SendAsync<SyncLegacyUploadResult>(HttpMethod.Post, path, CreateContent, ct);
     }
 
     private Task<T> GetAsync<T>(string path, CancellationToken ct)
         => SendAsync<T>(HttpMethod.Get, path, null, ct);
 
-    private async Task<T> SendAsync<T>(HttpMethod method, string path, HttpContent? content, CancellationToken ct, bool readBody = true)
+    private async Task<T> SendAsync<T>(HttpMethod method, string path, Func<HttpContent>? createContent, CancellationToken ct, bool readBody = true)
     {
-        await EnsureTokenAsync(ct);
+        var token = await GetTokenAsync(ct);
+        var response = await SendOnceAsync(method, path, createContent, token, ct);
 
-        using var request = new HttpRequestMessage(method, _apiBase + path) { Content = content };
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
+        // the token can expire, or the site can restart and stop accepting it (the UI can be
+        // open for a long time). Sign in again once and retry.
+        if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+        {
+            response.Dispose();
+            token = await GetTokenAsync(ct, refresh: token);
+            response = await SendOnceAsync(method, path, createContent, token, ct);
+        }
 
-        using var response = await _http.SendAsync(request, ct);
+        using var _ = response;
 
         if (response.IsSuccessStatusCode is false)
         {
@@ -95,9 +108,37 @@ internal sealed class MigrationsSiteClient : IDisposable
             ?? throw new SiteException(response.StatusCode, "The site returned an empty response.");
     }
 
-    private async Task EnsureTokenAsync(CancellationToken ct)
+    private async Task<HttpResponseMessage> SendOnceAsync(HttpMethod method, string path, Func<HttpContent>? createContent, string token, CancellationToken ct)
     {
-        if (_token is not null) return;
+        using var request = new HttpRequestMessage(method, _apiBase + path) { Content = createContent?.Invoke() };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return await _http.SendAsync(request, ct);
+    }
+
+    /// <summary>
+    ///  the access token, signing in when there isn't one, it's about to expire, or the
+    ///  site turned down the one passed in <paramref name="refresh"/>.
+    /// </summary>
+    private async Task<string> GetTokenAsync(CancellationToken ct, string? refresh = null)
+    {
+        await _tokenLock.WaitAsync(ct);
+        try
+        {
+            var stale = _token is null
+                || DateTime.UtcNow >= _tokenExpires
+                || (refresh is not null && refresh == _token);
+
+            if (stale) await SignInAsync(ct);
+            return _token!;
+        }
+        finally
+        {
+            _tokenLock.Release();
+        }
+    }
+
+    private async Task SignInAsync(CancellationToken ct)
+    {
 
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -116,6 +157,9 @@ internal sealed class MigrationsSiteClient : IDisposable
 
         var token = await response.Content.ReadFromJsonAsync<TokenResponse>(Json.Options, ct);
         _token = token?.Access_token ?? throw new SiteException(response.StatusCode, "The site didn't return an access token.");
+        // renew a minute early.
+        var lifetime = token.Expires_in > 120 ? token.Expires_in - 60 : 240;
+        _tokenExpires = DateTime.UtcNow.AddSeconds(lifetime);
     }
 
     private static string Describe(HttpStatusCode status, string body) => status switch
@@ -127,7 +171,11 @@ internal sealed class MigrationsSiteClient : IDisposable
         _ => string.IsNullOrWhiteSpace(body) ? $"The site returned {(int)status} {status}." : body.Trim('"')
     };
 
-    public void Dispose() => _http.Dispose();
+    public void Dispose()
+    {
+        _http.Dispose();
+        _tokenLock.Dispose();
+    }
 }
 
 internal sealed class SiteException(HttpStatusCode status, string message) : Exception(message)

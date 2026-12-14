@@ -17,7 +17,19 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<!-- the local web UI (usync-migrate ui) runs on Kestrel -->
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
 		<PackageReference Include="System.CommandLine" />
+	</ItemGroup>
+
+	<!--
+		the local UI's front end. Built from ui-client (npm run build) into wwwroot, which
+		is git ignored, the same as the backoffice client. Shipped next to the tool.
+	-->
+	<ItemGroup>
+		<Content Include="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
+		<None Remove="ui-client\**" />
+		<Content Remove="ui-client\**" />
 	</ItemGroup>
 
 	<ItemGroup>

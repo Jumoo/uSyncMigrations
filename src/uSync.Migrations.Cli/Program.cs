@@ -3,6 +3,7 @@ using System.CommandLine;
 using uSync.Migrations.Cli;
 using uSync.Migrations.Cli.Commands;
 using uSync.Migrations.Cli.Site;
+using uSync.Migrations.Cli.Ui;
 
 var root = new RootCommand(
     "Migrate legacy uSync files (Umbraco 8 - 16) into an Umbraco 17 site.\n\n" +
@@ -12,6 +13,7 @@ var root = new RootCommand(
     "  usync-migrate analyse -s URL                   check them against the site\n" +
     "  usync-migrate upgrade -s URL                   convert them\n" +
     "  usync-migrate import -s URL --wait             import them\n\n" +
+    "Or do it all in the browser: usync-migrate ui\n\n" +
     "Exit codes: 0 ok, 1 needs attention, 2 error.")
 {
     Options = { Json.JsonOption, SiteSettings.SiteOption, SiteSettings.InsecureOption },
@@ -22,6 +24,7 @@ var root = new RootCommand(
         SiteCommands.Push(),
         SiteCommands.Upgrade(),
         SiteCommands.Import(),
+        UiCommand.Create(),
     }
 };
 
