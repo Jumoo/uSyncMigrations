@@ -29,6 +29,31 @@ export class SyncMigrationContext extends UmbContextBase {
     this.checkForLegacyAsync();
   }
 
+  async restore(version: number) {
+    await tryExecute(this, MigrationsService.restore({ query: { version } }));
+    await this.checkForLegacyAsync();
+  }
+
+  async inventory() {
+    return (await tryExecute(this, MigrationsService.inventory())).data;
+  }
+
+  async upload(file: File, sourceVersion: number, replace: boolean) {
+    const result = await tryExecute(
+      this,
+      MigrationsService.upload({
+        body: { file },
+        query: { sourceVersion, replace },
+      }),
+    );
+
+    if (result.data?.success) {
+      await this.checkForLegacyAsync();
+    }
+
+    return result.data;
+  }
+
   async upgrade() {
     return (await tryExecute(this, MigrationsService.upgrade())).data ?? [];
   }

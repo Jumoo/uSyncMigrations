@@ -35,6 +35,33 @@ internal class SyncUpgradeService : ISyncUpgradeService
     }
 
     /// <inheritdoc/>
+    public bool RestoreLegacyFolder(int version)
+    {
+        if (version < 8 || version >= _majorVersion) return false;
+
+        var ignoreFile = Path.Combine($"~/uSync/v{version}", ".ignore");
+        if (_syncFileService.FileExists(ignoreFile) is false) return false;
+
+        _syncFileService.DeleteFile(ignoreFile);
+        return true;
+    }
+
+    /// <inheritdoc/>
+    public IEnumerable<string> GetIgnoredLegacyFolders()
+    {
+        for (int n = _majorVersion - 1; n >= 8; n--)
+        {
+            var legacyFolder = $"~/uSync/v{n}";
+            if (_syncFileService.FileExists(Path.Combine(legacyFolder, ".ignore")))
+                yield return legacyFolder;
+        }
+    }
+
+    /// <inheritdoc/>
+    public bool HasVersionSevenFolder()
+        => _syncFileService.DirectoryExists("~/uSync/data");
+
+    /// <inheritdoc/>
     public bool TryGetLatestLegacyFolder([NotNullWhen(true)] out string? folderPath)
     {
         folderPath = null;
@@ -62,7 +89,7 @@ internal class SyncUpgradeService : ISyncUpgradeService
     ///  does the config for uSync folders have the last folder in the list
     ///  pointing to the current version of uSync?
     /// </summary>
-    private bool HasDefaultFolderConfig()
+    public bool HasDefaultFolderConfig()
     {
 
         var folders = _syncConfigService.GetFolders();

@@ -4,12 +4,44 @@ export type ClientOptions = {
     baseUrl: 'https://localhost:44349' | (string & {});
 };
 
+export type SyncEditorInventoryItem = {
+    editorAlias: string;
+    targetEditorAlias?: string | null;
+    status: SyncEditorMigrationStatus;
+    migrator?: string | null;
+    dataTypes: Array<string>;
+    propertyCount: number;
+};
+
+export type SyncEditorMigrationStatus = 'Safe' | 'Converted' | 'Updated' | 'NeedsV13Edition' | 'Unknown';
+
+export type SyncItemTypeCount = {
+    itemType: string;
+    count: number;
+};
+
+export type SyncLegacyUploadResult = {
+    success: boolean;
+    message?: string | null;
+    folderPath?: string | null;
+    fileCount: number;
+};
+
+export type SyncMigrationInventory = {
+    folderPath: string;
+    items: Array<SyncItemTypeCount>;
+    editors: Array<SyncEditorInventoryItem>;
+};
+
 export type SyncUpgradeCheckResponse = {
     hasLegacyFolder: boolean;
     legacyFolderPath?: string | null;
     lagacyTypes: Array<string>;
     lastestFolder: string;
     latestVersion: string;
+    ignoredFolders: Array<string>;
+    hasVersionSevenFolder: boolean;
+    hasDefaultFolderConfig: boolean;
 };
 
 export type SyncUpgradeMessage = {
@@ -111,6 +143,52 @@ export type ImportResponses = {
     200: unknown;
 };
 
+export type InventoryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/umbraco/usync-migrations/api/v1/inventory';
+};
+
+export type InventoryErrors = {
+    /**
+     * The resource is protected and requires an authentication token
+     */
+    401: unknown;
+};
+
+export type InventoryResponses = {
+    /**
+     * OK
+     */
+    200: SyncMigrationInventory;
+};
+
+export type InventoryResponse = InventoryResponses[keyof InventoryResponses];
+
+export type RestoreData = {
+    body?: never;
+    path?: never;
+    query?: {
+        version?: number;
+    };
+    url: '/umbraco/usync-migrations/api/v1/restore';
+};
+
+export type RestoreErrors = {
+    /**
+     * The resource is protected and requires an authentication token
+     */
+    401: unknown;
+};
+
+export type RestoreResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
 export type UpgradeData = {
     body?: never;
     path?: never;
@@ -133,3 +211,31 @@ export type UpgradeResponses = {
 };
 
 export type UpgradeResponse = UpgradeResponses[keyof UpgradeResponses];
+
+export type UploadData = {
+    body?: {
+        file?: Blob | File;
+    };
+    path?: never;
+    query?: {
+        sourceVersion?: number;
+        replace?: boolean;
+    };
+    url: '/umbraco/usync-migrations/api/v1/upload';
+};
+
+export type UploadErrors = {
+    /**
+     * The resource is protected and requires an authentication token
+     */
+    401: unknown;
+};
+
+export type UploadResponses = {
+    /**
+     * OK
+     */
+    200: SyncLegacyUploadResult;
+};
+
+export type UploadResponse = UploadResponses[keyof UploadResponses];
