@@ -4,10 +4,10 @@ import {
   html,
   nothing,
   property,
-  state,
 } from "@umbraco-cms/backoffice/external/lit";
 import { UmbLitElement } from "@umbraco-cms/backoffice/lit-element";
-import { SyncLegacyUploadResult, SyncUpgradeCheckResponse } from "../api";
+import { SyncUpgradeCheckResponse } from "../api";
+import "./sync-upload.element.js";
 import { USYNC_MIGRATIONS_CONTEXT } from "../context/types";
 import SyncMigrationContext from "../context/migration-context";
 
@@ -22,50 +22,11 @@ export class SyncMigrationGetStartedElement extends UmbLitElement {
   @property({ type: Object })
   legacy?: SyncUpgradeCheckResponse;
 
-  @state()
-  private _file?: File;
-
-  @state()
-  private _sourceVersion = 9;
-
-  @state()
-  private _replace = false;
-
-  @state()
-  private _working = false;
-
-  @state()
-  private _result?: SyncLegacyUploadResult;
-
   constructor() {
     super();
     this.consumeContext(USYNC_MIGRATIONS_CONTEXT, (instance) => {
       this.#context = instance;
     });
-  }
-
-  #onFileChange(e: Event) {
-    const input = e.target as HTMLInputElement;
-    this._file = input.files?.[0];
-    this._result = undefined;
-  }
-
-  #onVersionChange(e: Event) {
-    this._sourceVersion = Number((e.target as HTMLSelectElement).value);
-    this._result = undefined;
-  }
-
-  async #onUpload() {
-    if (!this._file || this._sourceVersion < 8) return;
-
-    this._working = true;
-    this._result =
-      (await this.#context?.upload(
-        this._file,
-        this._sourceVersion,
-        this._replace,
-      )) ?? undefined;
-    this._working = false;
   }
 
   async #onRestore(folder: string) {
@@ -118,78 +79,11 @@ export class SyncMigrationGetStartedElement extends UmbLitElement {
   }
 
   #renderUpload() {
-    const isSeven = this._sourceVersion < 8;
-
     return html`<uui-box
       headline=${this.localize.term("usyncmigrations_uploadHeadline")}
     >
-      <div class="form">
-        <uui-label for="source-version"
-          >${this.localize.term("usyncmigrations_uploadVersion")}</uui-label
-        >
-        <uui-select
-          id="source-version"
-          .options=${[
-            {
-              name: this.localize.term("usyncmigrations_uploadVersion9"),
-              value: "9",
-              selected: this._sourceVersion === 9,
-            },
-            {
-              name: this.localize.term("usyncmigrations_uploadVersion8"),
-              value: "8",
-              selected: this._sourceVersion === 8,
-            },
-            {
-              name: this.localize.term("usyncmigrations_uploadVersion7"),
-              value: "7",
-              selected: this._sourceVersion === 7,
-            },
-          ]}
-          @change=${this.#onVersionChange}
-        ></uui-select>
-
-        ${isSeven
-          ? html`<p class="warning">
-              <umb-localize
-                key="usyncmigrations_versionSevenDescription"
-              ></umb-localize>
-            </p>`
-          : html`
-              <uui-label for="zip"
-                >${this.localize.term("usyncmigrations_uploadFile")}</uui-label
-              >
-              <input
-                id="zip"
-                type="file"
-                accept=".zip"
-                @change=${this.#onFileChange}
-              />
-              <uui-checkbox
-                label=${this.localize.term("usyncmigrations_uploadReplace")}
-                .checked=${this._replace}
-                @change=${(e: Event) =>
-                  (this._replace = (e.target as HTMLInputElement).checked)}
-              ></uui-checkbox>
-              <uui-button
-                look="primary"
-                color="positive"
-                label=${this.localize.term("usyncmigrations_uploadButton")}
-                .disabled=${!this._file}
-                .state=${this._working ? "waiting" : undefined}
-                @click=${this.#onUpload}
-              ></uui-button>
-            `}
-        ${this.#renderResult()}
-      </div>
+      <usync-migrations-upload></usync-migrations-upload>
     </uui-box>`;
-  }
-
-  #renderResult() {
-    if (!this._result) return nothing;
-    return html`<p class=${this._result.success ? "positive" : "danger"}>
-      ${this._result.message}
-    </p>`;
   }
 
   #renderCopy() {
@@ -263,13 +157,6 @@ export class SyncMigrationGetStartedElement extends UmbLitElement {
         margin-bottom: var(--uui-size-2);
       }
 
-      .form {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--uui-size-3);
-      }
-
       .ignored {
         display: flex;
         align-items: center;
@@ -280,14 +167,6 @@ export class SyncMigrationGetStartedElement extends UmbLitElement {
         border-left: 4px solid var(--uui-color-warning);
       }
 
-      .positive {
-        color: var(--uui-color-positive-standalone);
-      }
-
-      .danger,
-      .warning {
-        color: var(--uui-color-danger-standalone);
-      }
     `,
   ];
 }

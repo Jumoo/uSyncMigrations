@@ -15,10 +15,11 @@ public interface ISyncLegacyUploadService
     /// </summary>
     /// <param name="zipStream">the zip file</param>
     /// <param name="sourceVersion">
-    ///  the uSync folder version the files came from (8 for Umbraco 8, 9 for Umbraco 9 - 13)
+    ///  the uSync folder version the files came from (8 for Umbraco 8, 9 for Umbraco 9 - 13),
+    ///  or null to work it out from the files.
     /// </param>
     /// <param name="replace">replace (and backup) the folder if it already exists</param>
-    Task<SyncLegacyUploadResult> UploadAsync(Stream zipStream, int sourceVersion, bool replace);
+    Task<SyncLegacyUploadResult> UploadAsync(Stream zipStream, int? sourceVersion, bool replace);
 }
 
 internal class SyncLegacyUploadService : ISyncLegacyUploadService
@@ -41,17 +42,8 @@ internal class SyncLegacyUploadService : ISyncLegacyUploadService
         _logger = logger;
     }
 
-    public async Task<SyncLegacyUploadResult> UploadAsync(Stream zipStream, int sourceVersion, bool replace)
+    public async Task<SyncLegacyUploadResult> UploadAsync(Stream zipStream, int? sourceVersion, bool replace)
     {
-        if (sourceVersion < 8)
-        {
-            return Fail("Umbraco 7 uSync files can't be migrated by this version of uSync.Migrations. " +
-                "Use the v13 edition of uSync.Migrations to migrate them to Umbraco 13 first, and then bring them to this site.");
-        }
-
-        if (sourceVersion >= _currentVersion)
-            return Fail($"The files need to come from an older version of uSync (8 - {_currentVersion - 1}).");
-
         ZipArchive archive;
         try
         {
@@ -77,7 +69,23 @@ internal class SyncLegacyUploadService : ISyncLegacyUploadService
             if (files.Sum(x => x.Entry.Length) > _maxUncompressedBytes)
                 return Fail("The zip is too big to extract.");
 
-            var folderPath = $"~/uSync/v{sourceVersion}";
+            // what's in the files wins over what we were told: v7 files can't be migrated here.
+            var detected = SyncLegacyVersion.Detect(archive);
+            var version = detected == 7 ? 7 : sourceVersion ?? detected ?? SyncLegacyVersion.Default;
+
+            if (version < 8)
+            {
+                return Fail("These are Umbraco 7 uSync files, which can't be migrated by this version of uSync.Migrations. " +
+                    "Use the v13 edition of uSync.Migrations to migrate them to Umbraco 13 first, and then bring them to this site.");
+            }
+
+            if (version >= _currentVersion)
+            {
+                return Fail($"These files are already from uSync {version}, so they don't need migrating. " +
+                    $"Copy them into uSync/v{_currentVersion} and import them with uSync.");
+            }
+
+            var folderPath = $"~/uSync/v{version}";
 
             if (_syncFileService.DirectoryExists(folderPath)
                 && _syncFileService.DirectoryHasChildren(folderPath))

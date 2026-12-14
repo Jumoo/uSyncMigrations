@@ -82,7 +82,7 @@ public class uSyncMigrationsClientApiController : uSyncMigrationsClientApiContro
     [RequestSizeLimit(_maxUploadBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = _maxUploadBytes)]
     [ProducesResponseType<SyncLegacyUploadResult>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Upload(IFormFile file, [FromQuery] int sourceVersion, [FromQuery] bool replace = false)
+    public async Task<IActionResult> Upload(IFormFile file, [FromQuery] int? sourceVersion = null, [FromQuery] bool replace = false)
     {
         if (file is null || file.Length == 0)
             return BadRequest("No file uploaded");

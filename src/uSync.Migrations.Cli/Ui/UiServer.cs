@@ -119,10 +119,11 @@ internal static class UiServer
         api.MapPost("/push", async (PushRequest request, CancellationToken ct) => await Handle(async () =>
         {
             var file = session.File ?? throw new CliException("Pick a uSync zip first.");
-            if (request.Version < 8)
+            if (file.Files.Version is 7)
                 throw new CliException("Umbraco 7 files need the v13 edition of uSync.Migrations first.");
 
-            return await session.Client.UploadAsync(file.Path, request.Version, request.Replace, ct);
+            // the site works out the version from the files.
+            return await session.Client.UploadAsync(file.Path, null, request.Replace, ct);
         }));
 
         var site = api.MapGroup("/site");
@@ -212,5 +213,5 @@ internal static class UiServer
 
     private sealed record ConnectRequest(string? Site, string? ClientId, string? ClientSecret, bool Insecure);
 
-    private sealed record PushRequest(int Version, bool Replace);
+    private sealed record PushRequest(bool Replace);
 }

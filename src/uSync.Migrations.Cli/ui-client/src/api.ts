@@ -140,8 +140,8 @@ export const api = {
     return request<LocalAnalysis>("POST", "files", form);
   },
 
-  push: (version: number, replace: boolean) =>
-    request<UploadResult>("POST", "push", { version, replace }),
+  push: (replace: boolean) =>
+    request<UploadResult>("POST", "push", { replace }),
 
   check: () => request<SiteCheck>("GET", "site/check"),
   analyse: () =>

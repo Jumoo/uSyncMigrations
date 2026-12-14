@@ -17,7 +17,10 @@ import {
 } from "../api";
 import { umbConfirmModal, umbOpenModal } from "@umbraco-cms/backoffice/modal";
 import { SyncCompleteMessage, USYNC_SIGNALR_CONTEXT_TOKEN } from "@jumoo/usync";
-import { USYNC_MIGRATION_COMPLETE_MODAL_TOKEN } from "../modal/token";
+import {
+  USYNC_MIGRATION_COMPLETE_MODAL_TOKEN,
+  USYNC_MIGRATION_UPLOAD_MODAL_TOKEN,
+} from "../modal/token";
 
 @customElement("usync-migrations-upgrade-view")
 export class SyncUpgradeViewElement extends UmbLitElement {
@@ -49,6 +52,7 @@ export class SyncUpgradeViewElement extends UmbLitElement {
 
   @state()
   importComplete: boolean = false;
+
 
   constructor() {
     super();
@@ -165,6 +169,18 @@ export class SyncUpgradeViewElement extends UmbLitElement {
     this.working = false;
   }
 
+  async #onUploadNew() {
+    try {
+      await umbOpenModal(this, USYNC_MIGRATION_UPLOAD_MODAL_TOKEN, {
+        data: { legacyFolderPath: this.legacy?.legacyFolderPath },
+      });
+      // new files, so anything analysed or upgraded so far is out of date.
+      this.#reset();
+    } catch {
+      // closed without uploading
+    }
+  }
+
   #reset() {
     this.stage = "analyse";
     this.importCount = 0;
@@ -208,6 +224,14 @@ export class SyncUpgradeViewElement extends UmbLitElement {
         key="usyncmigrations_foundDescription"
         .args=${[this.legacy?.legacyFolderPath]}
       ></umb-localize>
+      <uui-button
+        look="secondary"
+        label=${this.localize.term("usyncmigrations_uploadNewButton")}
+        .disabled=${this.working || this.stage === "importing"}
+        @click=${this.#onUploadNew}
+        ><umb-icon name="icon-cloud-upload"></umb-icon>
+        ${this.localize.term("usyncmigrations_uploadNewButton")}</uui-button
+      >
     </uui-box>`;
   }
 

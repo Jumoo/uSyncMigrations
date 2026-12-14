@@ -38,12 +38,15 @@ export class SyncMigrationContext extends UmbContextBase {
     return (await tryExecute(this, MigrationsService.inventory())).data;
   }
 
-  async upload(file: File, sourceVersion: number, replace: boolean) {
+  /**
+   *  upload a uSync zip, the site works out which version it came from.
+   */
+  async upload(file: File, replace: boolean) {
     const result = await tryExecute(
       this,
       MigrationsService.upload({
         body: { file },
-        query: { sourceVersion, replace },
+        query: { replace },
       }),
     );
 

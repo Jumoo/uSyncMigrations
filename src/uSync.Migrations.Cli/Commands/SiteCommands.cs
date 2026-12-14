@@ -50,7 +50,7 @@ internal static class SiteCommands
         var zip = new Argument<string>("zip") { Description = "The uSync export zip from the old site." };
         var version = new Option<int?>("--version", "-v")
         {
-            Description = "The uSync folder version the files came from: 8 (Umbraco 8) or 9 (Umbraco 9 - 13). Worked out from the zip if it can be."
+            Description = "Only if you need to say: the uSync folder to put the files in, 8 (Umbraco 8) or 9 (Umbraco 9 - 13). The site works it out from the files otherwise."
         };
         var replace = new Option<bool>("--replace")
         {
@@ -69,17 +69,14 @@ internal static class SiteCommands
 
             // check it locally first, so we don't upload something the site will refuse.
             var files = SyncLegacyFileSet.Load(path);
-            var sourceVersion = result.GetValue(version) ?? files.Version
-                ?? throw new CliException("Couldn't tell which version of uSync the zip came from. Use --version 8 or --version 9.");
-
-            if (sourceVersion < 8)
+            if (files.Version is 7 || result.GetValue(version) < 8)
             {
                 throw new CliException("These are Umbraco 7 uSync files. Use the v13 edition of uSync.Migrations " +
                     "to migrate them to Umbraco 13 first, then push the uSync/v9 folder from that site.");
             }
 
             using var client = new MigrationsSiteClient(SiteSettings.From(result));
-            var upload = await client.UploadAsync(path, sourceVersion, result.GetValue(replace), ct);
+            var upload = await client.UploadAsync(path, result.GetValue(version), result.GetValue(replace), ct);
 
             if (result.GetValue(Json.JsonOption))
                 Json.Write(upload);

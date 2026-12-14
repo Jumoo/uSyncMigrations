@@ -61,7 +61,7 @@ internal sealed class MigrationsSiteClient : IDisposable
     public async Task ImportAsync(CancellationToken ct)
         => await SendAsync<object?>(HttpMethod.Post, "import", null, ct, readBody: false);
 
-    public async Task<SyncLegacyUploadResult> UploadAsync(string zipPath, int sourceVersion, bool replace, CancellationToken ct)
+    public async Task<SyncLegacyUploadResult> UploadAsync(string zipPath, int? sourceVersion, bool replace, CancellationToken ct)
     {
         // a new body each try (a retry can't resend a stream that's been read).
         HttpContent CreateContent()
@@ -73,7 +73,9 @@ internal sealed class MigrationsSiteClient : IDisposable
             return content;
         }
 
-        var path = $"upload?sourceVersion={sourceVersion}&replace={replace.ToString().ToLowerInvariant()}";
+        // no version: the site works it out from the files.
+        var path = $"upload?replace={replace.ToString().ToLowerInvariant()}"
+            + (sourceVersion is null ? string.Empty : $"&sourceVersion={sourceVersion}");
         return await SendAsync<SyncLegacyUploadResult>(HttpMethod.Post, path, CreateContent, ct);
     }
 

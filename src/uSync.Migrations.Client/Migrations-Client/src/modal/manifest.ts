@@ -5,4 +5,11 @@ const modal: UmbExtensionManifest = {
   js: () => import("./completed-modal.element"),
 };
 
-export const manifests = [modal];
+const uploadModal: UmbExtensionManifest = {
+  type: "modal",
+  alias: "usync-migration-upload-modal",
+  name: "Migration Upload Modal",
+  js: () => import("./upload-modal.element"),
+};
+
+export const manifests = [modal, uploadModal];

@@ -24,13 +24,13 @@ export default {
       "<strong>Clean export.</strong> When you're happy, run a clean export in uSync, so the files on disk match the migrated site.",
 
     uploadHeadline: "Upload a uSync zip",
-    uploadVersion: "Which version of Umbraco did the files come from?",
-    uploadVersion9: "Umbraco 9 - 13 (uSync/v9 folder)",
-    uploadVersion8: "Umbraco 8 (uSync/v8 folder)",
-    uploadVersion7: "Umbraco 7 (uSync/data folder)",
     uploadFile: "uSync export zip",
-    uploadReplace: "Replace (and back up) any existing files for this version",
+    uploadReplace: "Replace (and back up) any legacy files already on the site",
     uploadButton: "Upload",
+    uploadNewButton: "Upload new files",
+    uploadNewHeadline: "Upload newer files",
+    uploadNewDescription:
+      "<p>Swap the files in <code>{0}</code> for a newer export from the old site. With <strong>Replace</strong> ticked, the files there now are moved to a backup folder first.</p>",
 
     copyHeadline: "Or copy the folder",
     copyDescription:

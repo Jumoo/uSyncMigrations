@@ -43,7 +43,6 @@ export class AppElement extends LitElement {
   @state() private _upgradeMessages?: UpgradeMessage[];
   @state() private _import?: ImportStatus;
 
-  @state() private _version = 9;
   @state() private _replace = false;
   @state() private _busy: Busy;
   @state() private _error?: string;
@@ -91,9 +90,6 @@ export class AppElement extends LitElement {
 
   #setLocal(local: LocalAnalysis) {
     this._local = local;
-    if (local.version && local.version >= 8) {
-      this._version = local.version >= 9 ? 9 : 8;
-    }
   }
 
   async #refreshSite() {
@@ -138,7 +134,7 @@ export class AppElement extends LitElement {
 
   async #onPush() {
     await this.#run("push", async () => {
-      this._push = await api.push(this._version, this._replace);
+      this._push = await api.push(this._replace);
       await this.#refreshSite();
     });
   }
@@ -245,14 +241,15 @@ export class AppElement extends LitElement {
           ? html`
               <p>
                 <strong>${local.name}</strong>: uSync files in
-                <code>${local.root || "(top of the zip)"}</code>, from
-                ${local.version
-                  ? local.version === 7
-                    ? "Umbraco 7"
-                    : local.version === 8
-                      ? "Umbraco 8"
-                      : `Umbraco 9 - 13 (uSync v${local.version})`
-                  : "an unknown version"}.
+                <code>${local.root || "(top of the zip)"}</code>${local.version
+                  ? `, from ${
+                      local.version === 7
+                        ? "Umbraco 7"
+                        : local.version === 8
+                          ? "Umbraco 8"
+                          : `uSync ${local.version}`
+                    }`
+                  : ""}.
               </p>
               ${local.version === 7
                 ? html`<p class="danger">
@@ -379,30 +376,12 @@ export class AppElement extends LitElement {
       enabled,
       html`
         <p>
-          Puts the uSync files into the new site's
-          <code>uSync/v${this._version}</code> folder, ready to upgrade.
+          Puts the uSync files into the new site's legacy uSync folder, ready
+          to upgrade. The site works out which version they came from.
         </p>
         <div class="form">
-          <uui-label for="version">The files came from</uui-label>
-          <uui-select
-            id="version"
-            .options=${[
-              {
-                name: "Umbraco 9 - 13 (uSync/v9)",
-                value: "9",
-                selected: this._version === 9,
-              },
-              {
-                name: "Umbraco 8 (uSync/v8)",
-                value: "8",
-                selected: this._version === 8,
-              },
-            ]}
-            @change=${(e: Event) =>
-              (this._version = Number((e.target as HTMLSelectElement).value))}
-          ></uui-select>
           <uui-checkbox
-            label="Replace (and back up) files already on the site for this version"
+            label="Replace (and back up) legacy files already on the site"
             .checked=${this._replace}
             @change=${(e: Event) =>
               (this._replace = (e.target as HTMLInputElement).checked)}
