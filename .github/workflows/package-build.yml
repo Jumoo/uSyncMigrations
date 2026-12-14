@@ -18,6 +18,7 @@ env:
   config: Release
   out_folder: ./build-out/
   client_folder: ./src/uSync.Migrations.Client/Migrations-Client
+  ui_client_folder: ./src/uSync.Migrations.Cli/ui-client
   # uSync.Migrations.Site is a local test site, not something CI needs to build - it
   # is deliberately left out of this list.
   build_projects: >-
@@ -97,6 +98,16 @@ jobs:
       - name: build client
         run: npm run build
         working-directory: ${{ env.client_folder }}
+
+      # the usync-migrate tool's local web UI. Builds into the Cli's wwwroot (gitignored),
+      # which the dotnet build copies next to the tool.
+      - name: install ui client dependencies
+        run: npm ci
+        working-directory: ${{ env.ui_client_folder }}
+
+      - name: build ui client
+        run: npm run build
+        working-directory: ${{ env.ui_client_folder }}
 
       - name: restore
         run: dotnet restore src/uSync.Migrations.slnx --locked-mode

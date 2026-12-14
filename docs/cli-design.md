@@ -2,8 +2,8 @@
 
 Status: phases 1 and 2 scaffolded (`src/uSync.Migrations.Engine`, `src/uSync.Migrations.Cli`),
 phase 3 (the local UI) started: `usync-migrate ui` works end to end against a test site.
-Packaging (phase 4) is not started. The tool is built in CI but not packed or published yet,
-and CI doesn't build the UI's front end yet.
+Packaging (phase 4) is not started. The tool and its UI front end are built in CI, but not
+packed or published yet.
 
 ## Trying it
 
