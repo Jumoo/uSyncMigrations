@@ -2,8 +2,10 @@
   <Folder Name="/Solution Items/">
     <File Path="Directory.Packages.props" />
   </Folder>
+  <Project Path="uSync.Migrations.Cli/uSync.Migrations.Cli.csproj" />
   <Project Path="uSync.Migrations.Client/uSync.Migrations.Client.csproj" />
   <Project Path="uSync.Migrations.Core/uSync.Migrations.Core.csproj" />
+  <Project Path="uSync.Migrations.Engine/uSync.Migrations.Engine.csproj" />
   <Project Path="uSync.Migrations.Migrators.Seven/uSync.Migrations.Migrators.Seven.csproj" Id="b7abd9d8-92a8-40c7-b5be-a994c1990c9f" />
   <Project Path="uSync.Migrations.Migrators/uSync.Migrations.Migrators.csproj" Id="a9cc2640-96e4-473d-8dfc-6b1a5e50bba9" />
   <Project Path="uSync.Migrations.Site/uSync.Migrations.Site.csproj" />

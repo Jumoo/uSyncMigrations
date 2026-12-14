@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<!-- dotnet tool -->
+		<PackAsTool>true</PackAsTool>
+		<ToolCommandName>usync-migrate</ToolCommandName>
+		<PackageId>uSync.Migrations.Cli</PackageId>
+		<Title>uSync.Migrations command line</Title>
+		<Description>Analyse legacy uSync files and migrate them into an Umbraco 17 site from the command line.</Description>
+		<PackageTags>umbraco;usync;migrations;cli</PackageTags>
+		<RootNamespace>uSync.Migrations.Cli</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- the local web UI (usync-migrate ui) runs on Kestrel -->
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+		<PackageReference Include="System.CommandLine" />
+	</ItemGroup>
+
+	<!--
+		the local UI's front end. Built from ui-client (npm run build) into wwwroot, which
+		is git ignored, the same as the backoffice client. Shipped next to the tool.
+	-->
+	<ItemGroup>
+		<Content Include="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
+		<None Remove="ui-client\**" />
+		<Content Remove="ui-client\**" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\uSync.Migrations.Engine\uSync.Migrations.Engine.csproj" />
+	</ItemGroup>
+
+</Project>

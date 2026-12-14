@@ -73,11 +73,13 @@ quite simple if you haven't done anything too clever...
 | Path | What it is |
 | --- | --- |
 | `src/uSync.Migrations` | The meta package - references the three below, this is what most sites install |
+| `src/uSync.Migrations.Engine` | The parts that don't need Umbraco: reading uSync zips/folders and the inventory |
 | `src/uSync.Migrations.Core` | Core migration types, context, and services |
 | `src/uSync.Migrations.Client` | The backoffice client (the migrate tab, and its API) |
 | `src/uSync.Migrations.Client/Migrations-Client` | The backoffice client's TypeScript/Lit/Vite source |
 | `src/uSync.Migrations.Migrators` | Built-in migrators, including the grid upgrader |
 | `src/uSync.Migrations.Migrators.Seven` | Migrators for content coming from a v7 site |
+| `src/uSync.Migrations.Cli` | `usync-migrate` dotnet tool (work in progress, see [docs/cli-design.md](docs/cli-design.md)) |
 | `src/uSync.Migrations.Site` | A local Umbraco site for manual testing - not shipped |
 | `dist/build-package.ps1` | Local packaging script, for a package you don't want to release |
 

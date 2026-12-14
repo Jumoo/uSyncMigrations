@@ -1,0 +1,20 @@
+{
+  "name": "usync-migrate-ui",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "watch": "tsc && vite build --watch"
+  },
+  "dependencies": {
+    "@umbraco-ui/uui": "^1.17.1",
+    "@umbraco-ui/uui-css": "^1.17.1",
+    "lit": "^3.3.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1"
+  }
+}

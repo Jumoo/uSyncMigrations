@@ -4,10 +4,10 @@ public static class SyncMigrations
 {
 
     /// <summary>
-    ///  legacy property editor names, 
+    ///  legacy property editor names,
     /// </summary>
     /// <remarks>
-    ///  saved for prosperity should they be removed from the core. 
+    ///  saved for prosperity should they be removed from the core.
     /// </remarks>
     public static class SyncLegacyTypes
     {
@@ -18,5 +18,4 @@ public static class SyncMigrations
         public const string MediaPicker2 = "Umbraco.MediaPicker2";
         public const string MultipleMediaPicker = "Umbraco.MultipleMediaPicker";
     }
-
 }

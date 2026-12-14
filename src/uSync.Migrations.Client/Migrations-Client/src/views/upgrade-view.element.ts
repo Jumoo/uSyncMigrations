@@ -10,10 +10,17 @@ import { UUITextStyles } from "@umbraco-cms/backoffice/external/uui";
 import { UmbLitElement } from "@umbraco-cms/backoffice/lit-element";
 import SyncMigrationContext from "../context/migration-context";
 import { USYNC_MIGRATIONS_CONTEXT } from "../context/types";
-import { SyncUpgradeCheckResponse, SyncUpgradeMessage } from "../api";
+import {
+  SyncMigrationInventory,
+  SyncUpgradeCheckResponse,
+  SyncUpgradeMessage,
+} from "../api";
 import { umbConfirmModal, umbOpenModal } from "@umbraco-cms/backoffice/modal";
 import { SyncCompleteMessage, USYNC_SIGNALR_CONTEXT_TOKEN } from "@jumoo/usync";
-import { USYNC_MIGRATION_COMPLETE_MODAL_TOKEN } from "../modal/token";
+import {
+  USYNC_MIGRATION_COMPLETE_MODAL_TOKEN,
+  USYNC_MIGRATION_UPLOAD_MODAL_TOKEN,
+} from "../modal/token";
 
 @customElement("usync-migrations-upgrade-view")
 export class SyncUpgradeViewElement extends UmbLitElement {
@@ -32,6 +39,9 @@ export class SyncUpgradeViewElement extends UmbLitElement {
   results: SyncUpgradeMessage[] = [];
 
   @state()
+  inventory?: SyncMigrationInventory;
+
+  @state()
   clientId?: string | null;
 
   @state()
@@ -42,6 +52,7 @@ export class SyncUpgradeViewElement extends UmbLitElement {
 
   @state()
   importComplete: boolean = false;
+
 
   constructor() {
     super();
@@ -115,7 +126,11 @@ export class SyncUpgradeViewElement extends UmbLitElement {
 
     this.working = true;
 
-    const results = await this.#upgradeContext?.analyse();
+    const [inventory, results] = await Promise.all([
+      this.#upgradeContext?.inventory(),
+      this.#upgradeContext?.analyse(),
+    ]);
+    this.inventory = inventory;
     this.results = results ?? [];
     this.stage = "upgrade";
 
@@ -154,22 +169,49 @@ export class SyncUpgradeViewElement extends UmbLitElement {
     this.working = false;
   }
 
+  async #onUploadNew() {
+    try {
+      await umbOpenModal(this, USYNC_MIGRATION_UPLOAD_MODAL_TOKEN, {
+        data: { legacyFolderPath: this.legacy?.legacyFolderPath },
+      });
+      // new files, so anything analysed or upgraded so far is out of date.
+      this.#reset();
+    } catch {
+      // closed without uploading
+    }
+  }
+
   #reset() {
     this.stage = "analyse";
     this.importCount = 0;
     this.importComplete = false;
     this.complete = undefined;
     this.results = [];
+    this.inventory = undefined;
   }
 
   override render() {
+    if (!this.legacy) {
+      return html`<umb-body-layout
+        ><uui-loader center></uui-loader
+      ></umb-body-layout>`;
+    }
+
+    // no legacy files yet - show people how to get them here.
+    if (!this.legacy.hasLegacyFolder) {
+      return html`<umb-body-layout>
+        <usync-migrations-get-started
+          .legacy=${this.legacy}
+        ></usync-migrations-get-started>
+      </umb-body-layout>`;
+    }
+
     return html`<umb-body-layout>
       <div class="layout">
-      <div class="two-boxes">
-        ${this.#renderHeader()}
-        ${this.#renderIgnoreBox()}
-      </div>
-        ${this.#renderActions()}</div>
+        <div class="two-boxes">
+          ${this.#renderHeader()} ${this.#renderIgnoreBox()}
+        </div>
+        ${this.#renderActions()}
       </div>
     </umb-body-layout>`;
   }
@@ -178,7 +220,18 @@ export class SyncUpgradeViewElement extends UmbLitElement {
     return html`<uui-box
       headline=${this.localize.term("usyncmigrations_title")}
     >
-      <p>${this.localize.term("usyncmigrations_description")}</p>
+      <umb-localize
+        key="usyncmigrations_foundDescription"
+        .args=${[this.legacy?.legacyFolderPath]}
+      ></umb-localize>
+      <uui-button
+        look="secondary"
+        label=${this.localize.term("usyncmigrations_uploadNewButton")}
+        .disabled=${this.working || this.stage === "importing"}
+        @click=${this.#onUploadNew}
+        ><umb-icon name="icon-cloud-upload"></umb-icon>
+        ${this.localize.term("usyncmigrations_uploadNewButton")}</uui-button
+      >
     </uui-box>`;
   }
 
@@ -218,7 +271,8 @@ export class SyncUpgradeViewElement extends UmbLitElement {
       </uui-box>
 
       <div class="results">
-        ${this.#renderResults()} ${this.#renderImportResults()}
+        ${this.#renderInventory()} ${this.#renderResults()}
+        ${this.#renderImportResults()}
       </div>
     `;
   }
@@ -284,11 +338,23 @@ export class SyncUpgradeViewElement extends UmbLitElement {
       return html`<uui-loader center></uui-loader>`;
     }
     if (this.results.length === 0) return null;
-    return html`<uui-box headline="Results"
+    return html`<uui-box
+      headline=${this.localize.term("usyncmigrations_resultsHeadline")}
       ><usync-migrations-results
         .results=${this.results}
       ></usync-migrations-results
     ></uui-box>`;
+  }
+
+  #renderInventory() {
+    if (!this.inventory || this.stage === "importing") return nothing;
+    return html`<uui-box
+      headline=${this.localize.term("usyncmigrations_inventoryHeadline")}
+    >
+      <usync-migrations-inventory
+        .inventory=${this.inventory}
+      ></usync-migrations-inventory>
+    </uui-box>`;
   }
 
   #renderProgress() {
@@ -327,6 +393,12 @@ export class SyncUpgradeViewElement extends UmbLitElement {
         flex-direction: column;
         align-items: center;
         gap: var(--uui-size-2);
+      }
+
+      .results {
+        display: flex;
+        flex-direction: column;
+        gap: var(--uui-size-5);
       }
 
       .action-buttons {

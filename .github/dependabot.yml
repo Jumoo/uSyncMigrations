@@ -60,3 +60,19 @@ updates:
         update-types:
           - "minor"
           - "patch"
+
+  # the usync-migrate tool's local web UI (Lit + Umbraco UI, no backoffice).
+  - package-ecosystem: "npm"
+    directory: "/src/uSync.Migrations.Cli/ui-client"
+    schedule:
+      interval: "monthly"
+    ignore:
+      - dependency-name: "typescript"
+        versions: [">= 6.0.0"]
+    groups:
+      npm-dependencies:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"

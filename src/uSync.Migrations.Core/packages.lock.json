@@ -1463,6 +1463,9 @@
           "uSync.Core": "17.3.0"
         }
       },
+      "usync.migrations.engine": {
+        "type": "Project"
+      },
       "Umbraco.Cms.Api.Common": {
         "type": "CentralTransitive",
         "requested": "[17.3.0, )",
