@@ -65,7 +65,7 @@ updates:
   - package-ecosystem: "npm"
     directory: "/src/uSync.Migrations.Cli/ui-client"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     ignore:
       - dependency-name: "typescript"
         versions: [">= 6.0.0"]
