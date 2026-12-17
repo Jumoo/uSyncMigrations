@@ -25,7 +25,7 @@
   </ItemGroup>
   <!-- command line tool -->
   <ItemGroup>
-    <PackageVersion Include="System.CommandLine" Version="2.0.15" />
+    <PackageVersion Include="System.CommandLine" Version="3.0.1" />
   </ItemGroup>
   <!-- source link -->
   <ItemGroup>
